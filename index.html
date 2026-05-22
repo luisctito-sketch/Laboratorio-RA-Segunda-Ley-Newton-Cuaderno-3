@@ -1,382 +1,850 @@
 <!DOCTYPE html>
 <html lang="es-BO">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <title>Laboratorio RA de Newton: Segunda Ley</title>
 
-  <!-- A-Frame + AR.js para WebAR con marcador HIRO -->
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.min.js"></script>
-
   <style>
-    html, body {
-      margin: 0;
-      overflow: hidden;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #000;
+    :root{
+      --azul:#0B4F9C;
+      --celeste:#11A9E8;
+      --verde:#1E9E57;
+      --rojo:#E53935;
+      --amarillo:#F9C846;
+      --texto:#102A43;
+      --blanco:#FFFFFF;
+      --panel:rgba(255,255,255,0.94);
+      --borde:rgba(215,231,248,0.95);
     }
 
-    #intro {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(180deg, #061522 0%, #0B4F9C 100%);
-      color: white;
-      padding: 18px;
-      text-align: center;
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      width:100%;
+      min-height:100%;
+      overflow:hidden;
+      font-family:Arial, Helvetica, sans-serif;
+      background:#061522;
+      color:var(--texto);
     }
 
-    #intro .box {
-      width: min(760px, 94vw);
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.26);
-      border-radius: 26px;
-      padding: 22px;
-      box-shadow: 0 18px 45px rgba(0,0,0,0.32);
+    #cameraFeed{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      background:#061522;
+      z-index:0;
+      transform:scaleX(-1);
     }
 
-    #intro h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.45rem, 5vw, 2.3rem);
-      line-height: 1.12;
+    #fallbackBackground{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      background:
+        radial-gradient(circle at 25% 18%, rgba(17,169,232,.35), transparent 34%),
+        radial-gradient(circle at 82% 65%, rgba(249,200,70,.28), transparent 35%),
+        linear-gradient(180deg,#061522 0%,#0B4F9C 100%);
+      display:none;
     }
 
-    #intro p {
-      margin: 10px auto;
-      font-size: clamp(0.98rem, 3.4vw, 1.15rem);
-      line-height: 1.42;
+    #intro{
+      position:fixed;
+      inset:0;
+      z-index:50;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(180deg,rgba(6,21,34,.96),rgba(11,79,156,.96));
+      color:white;
+      padding:22px;
+      text-align:center;
     }
 
-    #startBtn {
-      margin-top: 14px;
-      border: 0;
-      border-radius: 16px;
-      padding: 14px 20px;
-      font-weight: bold;
-      font-size: 1.08rem;
-      color: #06223A;
-      background: #F9C846;
-      cursor: pointer;
+    #intro .box{
+      width:min(820px,94vw);
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.28);
+      border-radius:28px;
+      padding:24px;
+      box-shadow:0 18px 46px rgba(0,0,0,.32);
     }
 
-    #ui {
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      z-index: 10;
-      display: none;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    #intro h1{
+      margin:0 0 10px;
+      font-size:clamp(1.55rem,5vw,2.45rem);
+      line-height:1.12;
     }
 
-    .ui-card {
-      background: rgba(255,255,255,0.94);
-      border: 1px solid rgba(11,79,156,0.28);
-      border-radius: 16px;
-      padding: 8px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
-      text-align: center;
+    #intro p{
+      margin:10px auto;
+      line-height:1.42;
+      font-size:clamp(1rem,3.4vw,1.15rem);
+      max-width:720px;
     }
 
-    .ui-card label {
-      display: block;
-      font-size: 12px;
-      font-weight: bold;
-      color: #0B4F9C;
-      margin-bottom: 4px;
+    #enterBtn{
+      margin-top:14px;
+      border:0;
+      border-radius:18px;
+      padding:14px 22px;
+      font-weight:bold;
+      font-size:1.08rem;
+      color:#06223A;
+      background:var(--amarillo);
+      cursor:pointer;
     }
 
-    .ui-card input {
-      width: 100%;
-      accent-color: #0B4F9C;
+    #status{
+      position:fixed;
+      top:10px;
+      left:10px;
+      right:10px;
+      z-index:20;
+      display:flex;
+      justify-content:center;
+      pointer-events:none;
     }
 
-    .ui-card span {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      color: #18324A;
+    #status span{
+      display:inline-block;
+      max-width:min(920px,94vw);
+      padding:9px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.92);
+      color:#0B4F9C;
+      font-weight:bold;
+      font-size:clamp(.82rem,2.4vw,.98rem);
+      box-shadow:0 6px 16px rgba(0,0,0,.22);
+      text-align:center;
     }
 
-    #buttons {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 12;
-      display: none;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    #arLayer{
+      position:fixed;
+      inset:0;
+      z-index:10;
+      pointer-events:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:76px 16px 150px;
     }
 
-    #buttons button {
-      border: 0;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: bold;
-      box-shadow: 0 5px 16px rgba(0,0,0,0.26);
+    .lab{
+      position:relative;
+      width:min(1050px,96vw);
+      height:min(620px,56vh);
+      min-height:390px;
+      border-radius:32px;
+      background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.42);
+      box-shadow:0 28px 70px rgba(0,0,0,.35);
+      backdrop-filter:blur(4px);
+      transform:perspective(1000px) rotateX(6deg);
+      overflow:hidden;
     }
 
-    #run { background: #1E9E57; color: white; }
-    #reset { background: #0B4F9C; color: white; }
-    #guide { background: #F9C846; color: #102A43; }
-
-    #help {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      top: 64px;
-      z-index: 11;
-      display: none;
-      background: rgba(255,255,255,0.95);
-      border: 1px solid #D7E7F8;
-      border-radius: 18px;
-      padding: 12px;
-      color: #18324A;
-      line-height: 1.35;
-      font-size: 14px;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+    .lab::before{
+      content:"";
+      position:absolute;
+      inset:18px;
+      border-radius:26px;
+      background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.56));
+      border:1px solid rgba(215,231,248,.9);
+      z-index:0;
     }
 
-    @media (min-width: 900px) {
-      #ui {
-        width: 720px;
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
+    .titlePanel{
+      position:absolute;
+      top:30px;
+      left:30px;
+      right:30px;
+      min-height:84px;
+      z-index:2;
+      border-radius:22px;
+      background:var(--panel);
+      border:1px solid var(--borde);
+      padding:14px 20px;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:14px;
+      align-items:center;
+    }
+
+    .titlePanel h2{
+      margin:0;
+      color:var(--azul);
+      font-size:clamp(1.28rem,3.2vw,2.05rem);
+      line-height:1.08;
+    }
+
+    .titlePanel p{
+      margin:5px 0 0;
+      font-size:clamp(.88rem,2.1vw,1.05rem);
+      line-height:1.28;
+    }
+
+    .formulaBadge{
+      background:#102A43;
+      color:white;
+      padding:12px 16px;
+      border-radius:18px;
+      font-size:clamp(1.22rem,3vw,1.9rem);
+      font-weight:bold;
+      white-space:nowrap;
+    }
+
+    .stage{
+      position:absolute;
+      left:45px;
+      right:300px;
+      bottom:86px;
+      height:230px;
+      z-index:2;
+    }
+
+    .track{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:42px;
+      height:64px;
+      border-radius:24px;
+      background:linear-gradient(180deg,#EAF6FF,#BFD9F2);
+      border:4px solid rgba(11,79,156,.55);
+      box-shadow:inset 0 8px 18px rgba(255,255,255,.65);
+    }
+
+    .scale{
+      position:absolute;
+      left:20px;
+      right:20px;
+      bottom:2px;
+      height:38px;
+      border-top:4px solid #102A43;
+    }
+
+    .tick{
+      position:absolute;
+      top:-7px;
+      width:4px;
+      height:24px;
+      background:#102A43;
+      border-radius:2px;
+    }
+
+    .tick span{
+      position:absolute;
+      top:22px;
+      left:-10px;
+      color:#102A43;
+      font-weight:bold;
+      font-size:16px;
+      text-shadow:0 1px 2px white;
+    }
+
+    #cart{
+      position:absolute;
+      left:24px;
+      bottom:104px;
+      width:140px;
+      height:78px;
+      transition:none;
+      transform-origin:center bottom;
+    }
+
+    .cartBody{
+      position:absolute;
+      left:10px;
+      bottom:12px;
+      width:120px;
+      height:58px;
+      border-radius:20px 20px 14px 14px;
+      background:linear-gradient(180deg,#FFD86B,#F4A300);
+      border:4px solid #A86B00;
+      box-shadow:0 10px 16px rgba(0,0,0,.22);
+    }
+
+    .massBlock{
+      position:absolute;
+      left:44px;
+      bottom:68px;
+      width:54px;
+      height:46px;
+      border-radius:10px;
+      background:linear-gradient(180deg,#9B59B6,#6C3483);
+      border:3px solid #3D1F4F;
+      box-shadow:0 8px 14px rgba(0,0,0,.22);
+    }
+
+    .wheel{
+      position:absolute;
+      bottom:0;
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:#102A43;
+      border:5px solid #D6E7F5;
+    }
+
+    .wheel.left{ left:24px; }
+    .wheel.right{ right:24px; }
+
+    #forceArrow{
+      position:absolute;
+      left:176px;
+      bottom:152px;
+      width:180px;
+      height:26px;
+      background:var(--rojo);
+      border-radius:999px;
+      transform-origin:left center;
+      box-shadow:0 5px 12px rgba(229,57,53,.34);
+    }
+
+    #forceArrow::after{
+      content:"";
+      position:absolute;
+      right:-34px;
+      top:-17px;
+      border-left:42px solid var(--rojo);
+      border-top:30px solid transparent;
+      border-bottom:30px solid transparent;
+    }
+
+    #forceLabel{
+      position:absolute;
+      left:216px;
+      bottom:190px;
+      color:var(--rojo);
+      font-size:32px;
+      font-weight:bold;
+      text-shadow:0 2px 4px white;
+    }
+
+    #accArrow{
+      position:absolute;
+      left:176px;
+      bottom:116px;
+      width:120px;
+      height:18px;
+      background:var(--verde);
+      border-radius:999px;
+      transform-origin:left center;
+      box-shadow:0 5px 12px rgba(30,158,87,.34);
+    }
+
+    #accArrow::after{
+      content:"";
+      position:absolute;
+      right:-26px;
+      top:-13px;
+      border-left:32px solid var(--verde);
+      border-top:22px solid transparent;
+      border-bottom:22px solid transparent;
+    }
+
+    #accLabel{
+      position:absolute;
+      left:210px;
+      bottom:72px;
+      color:var(--verde);
+      font-size:28px;
+      font-weight:bold;
+      text-shadow:0 2px 4px white;
+    }
+
+    .dataPanel{
+      position:absolute;
+      right:34px;
+      top:142px;
+      width:250px;
+      z-index:3;
+      border-radius:24px;
+      background:var(--panel);
+      border:1px solid var(--borde);
+      padding:16px;
+      box-shadow:0 12px 26px rgba(0,0,0,.16);
+    }
+
+    .dataPanel h3{
+      margin:0 0 10px;
+      color:var(--azul);
+      font-size:24px;
+    }
+
+    .dataRow{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid #D7E7F8;
+      padding:8px 0;
+      font-size:21px;
+      font-weight:bold;
+    }
+
+    .dataRow:last-child{ border-bottom:0; }
+
+    .idea{
+      position:absolute;
+      right:34px;
+      bottom:34px;
+      width:250px;
+      min-height:86px;
+      z-index:3;
+      border-radius:22px;
+      background:rgba(255,248,228,.96);
+      border:1px solid #FFE19A;
+      padding:14px;
+      font-size:19px;
+      line-height:1.25;
+      color:#7A3F00;
+      font-weight:bold;
+    }
+
+    .edu{
+      position:absolute;
+      right:280px;
+      bottom:26px;
+      width:150px;
+      z-index:3;
+      filter:drop-shadow(0 14px 18px rgba(0,0,0,.25));
+    }
+
+    #controls{
+      position:fixed;
+      left:10px;
+      right:10px;
+      bottom:10px;
+      z-index:30;
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:10px;
+    }
+
+    .controlCard{
+      background:rgba(255,255,255,.95);
+      border:1px solid rgba(215,231,248,.95);
+      border-radius:18px;
+      padding:10px;
+      box-shadow:0 7px 22px rgba(0,0,0,.24);
+      min-height:94px;
+    }
+
+    .controlCard label{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:var(--azul);
+      font-weight:bold;
+      font-size:15px;
+      margin-bottom:6px;
+    }
+
+    .controlCard input{ width:100%; accent-color:var(--azul); }
+
+    .bigValue{
+      text-align:center;
+      font-size:20px;
+      font-weight:bold;
+      line-height:1.18;
+    }
+
+    #buttons{
+      position:fixed;
+      top:54px;
+      left:10px;
+      right:10px;
+      z-index:31;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:0;
+      border-radius:15px;
+      padding:11px 15px;
+      font-size:15px;
+      font-weight:bold;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,.24);
+    }
+
+    #runBtn{ background:var(--verde); color:white; }
+    #resetBtn{ background:var(--azul); color:white; }
+    #cameraBtn{ background:var(--amarillo); color:#102A43; }
+
+    @media (max-width: 760px){
+      #arLayer{
+        padding:95px 10px 158px;
       }
-      .ui-card label { font-size: 14px; }
-      .ui-card span { font-size: 15px; }
+
+      .lab{
+        height:52vh;
+        min-height:360px;
+        transform:perspective(900px) rotateX(4deg);
+      }
+
+      .titlePanel{
+        top:20px;
+        left:18px;
+        right:18px;
+        min-height:74px;
+        grid-template-columns:1fr;
+        gap:4px;
+        padding:12px 14px;
+      }
+
+      .formulaBadge{
+        justify-self:start;
+        font-size:1.28rem;
+        padding:8px 12px;
+      }
+
+      .stage{
+        left:24px;
+        right:170px;
+        bottom:66px;
+        height:190px;
+      }
+
+      .dataPanel{
+        right:18px;
+        top:150px;
+        width:142px;
+        padding:10px;
+      }
+
+      .dataPanel h3{ font-size:18px; margin-bottom:4px; }
+      .dataRow{ font-size:15px; padding:5px 0; }
+
+      .idea{
+        right:18px;
+        bottom:18px;
+        width:142px;
+        font-size:13px;
+        min-height:72px;
+        padding:10px;
+      }
+
+      .edu{
+        display:none;
+      }
+
+      #cart{
+        width:102px;
+        height:64px;
+      }
+      .cartBody{
+        width:90px;
+        height:44px;
+      }
+      .massBlock{
+        left:34px;
+        bottom:54px;
+        width:42px;
+        height:36px;
+      }
+      .wheel{
+        width:26px;
+        height:26px;
+      }
+
+      #forceArrow{ left:125px; width:105px; bottom:136px; height:20px; }
+      #forceArrow::after{
+        right:-26px; top:-13px;
+        border-left-width:32px;
+        border-top-width:23px;
+        border-bottom-width:23px;
+      }
+      #forceLabel{ left:138px; bottom:168px; font-size:24px; }
+      #accArrow{ left:125px; width:82px; bottom:105px; height:16px; }
+      #accArrow::after{
+        right:-22px; top:-11px;
+        border-left-width:28px;
+        border-top-width:19px;
+        border-bottom-width:19px;
+      }
+      #accLabel{ left:136px; bottom:74px; font-size:22px; }
+
+      #controls{
+        grid-template-columns:1fr 1fr 1fr;
+        gap:7px;
+      }
+      .controlCard{
+        border-radius:14px;
+        padding:7px;
+        min-height:82px;
+      }
+      .controlCard label{
+        font-size:12px;
+      }
+      .bigValue{
+        font-size:15px;
+      }
+    }
+
+    @media (max-width: 430px){
+      .titlePanel p{ display:none; }
+      .stage{ right:145px; }
+      .dataPanel, .idea{ width:126px; }
+      #buttons{ top:48px; }
+      button{ padding:9px 10px; font-size:13px; }
     }
   </style>
 </head>
 
 <body>
+  <video id="cameraFeed" playsinline autoplay muted></video>
+  <div id="fallbackBackground"></div>
+
   <div id="intro">
     <div class="box">
       <h1>Laboratorio RA de Newton</h1>
-      <p><strong>Segunda Ley: Fuerza, masa y aceleración</strong></p>
-      <p>Apunta la cámara al marcador del Cuaderno 3. Sobre la página aparecerá un carrito virtual con fuerza, masa, aceleración y Educcartito.</p>
-      <p>Permite el uso de la cámara cuando el navegador lo solicite.</p>
-      <button id="startBtn">Entrar al laboratorio RA</button>
+      <p><strong>Segunda Ley: fuerza, masa y aceleración</strong></p>
+      <p>Esta versión no depende de marcador. Usa la cámara del celular y coloca el laboratorio digital sobre tu mesa, cuaderno o entorno real.</p>
+      <p>Si la cámara no se activa, funcionará en modo demostración para que puedas probar el movimiento.</p>
+      <button id="enterBtn">Entrar al laboratorio RA</button>
     </div>
   </div>
+
+  <div id="status"><span id="statusText">Listo para iniciar la experiencia RA.</span></div>
 
   <div id="buttons">
-    <button id="run">Aplicar fuerza</button>
-    <button id="reset">Reiniciar</button>
-    <button id="guide">Guía rápida</button>
+    <button id="runBtn">Aplicar fuerza</button>
+    <button id="resetBtn">Reiniciar</button>
+    <button id="cameraBtn">Cambiar cámara</button>
   </div>
 
-  <div id="help">
-    <strong>Uso:</strong> mueve los controles de fuerza y masa. Luego toca “Aplicar fuerza”.
-    Si aumenta la fuerza, aumenta la aceleración; si aumenta la masa, la aceleración disminuye.
-  </div>
+  <main id="arLayer">
+    <section class="lab" aria-label="Laboratorio de realidad aumentada de la Segunda Ley de Newton">
+      <div class="titlePanel">
+        <div>
+          <h2>Segunda Ley de Newton</h2>
+          <p>El carrito acelera según la relación entre fuerza y masa.</p>
+        </div>
+        <div class="formulaBadge">F = m · a</div>
+      </div>
 
-  <div id="ui">
-    <div class="ui-card">
-      <label for="force">Fuerza</label>
-      <input id="force" type="range" min="4" max="24" step="1" value="12">
-      <span><span id="forceValue">12</span> N</span>
+      <div class="stage">
+        <div class="track"></div>
+        <div class="scale">
+          <div class="tick" style="left:0%"><span>0</span></div>
+          <div class="tick" style="left:33%"><span>1</span></div>
+          <div class="tick" style="left:66%"><span>2</span></div>
+          <div class="tick" style="left:99%"><span>3</span></div>
+        </div>
+
+        <div id="cart">
+          <div class="massBlock" id="massBlock"></div>
+          <div class="cartBody"></div>
+          <div class="wheel left"></div>
+          <div class="wheel right"></div>
+        </div>
+
+        <div id="forceArrow"></div>
+        <div id="forceLabel">F</div>
+        <div id="accArrow"></div>
+        <div id="accLabel">a</div>
+      </div>
+
+      <aside class="dataPanel">
+        <h3>Datos</h3>
+        <div class="dataRow"><span>F</span><span id="dataF">12 N</span></div>
+        <div class="dataRow"><span>m</span><span id="dataM">3.0 kg</span></div>
+        <div class="dataRow"><span>a</span><span id="dataA">4.00 m/s²</span></div>
+      </aside>
+
+      <div class="idea" id="ideaText">Mayor fuerza produce mayor aceleración. Mayor masa reduce la aceleración.</div>
+
+      <img class="edu" src="assets/Educcartito.png" alt="Educcartito guía del laboratorio">
+    </section>
+  </main>
+
+  <section id="controls">
+    <div class="controlCard">
+      <label for="force">Fuerza <span id="forceLabelValue">12 N</span></label>
+      <input id="force" type="range" min="4" max="28" step="1" value="12">
+      <div class="bigValue">Empuje</div>
     </div>
-    <div class="ui-card">
-      <label for="mass">Masa</label>
+
+    <div class="controlCard">
+      <label for="mass">Masa <span id="massLabelValue">3.0 kg</span></label>
       <input id="mass" type="range" min="1" max="8" step="0.5" value="3">
-      <span><span id="massValue">3.0</span> kg</span>
+      <div class="bigValue">Carga</div>
     </div>
-    <div class="ui-card">
+
+    <div class="controlCard">
       <label>Aceleración</label>
-      <span><span id="accValue">4.00</span> m/s²</span>
+      <div class="bigValue"><span id="accLabelValue">4.00</span><br>m/s²</div>
     </div>
-  </div>
-
-  <a-scene
-    embedded
-    vr-mode-ui="enabled: false"
-    renderer="antialias: true; colorManagement: true"
-    arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;">
-
-    <a-assets>
-      <img id="educcartito" src="assets/Educcartito.png">
-    </a-assets>
-
-    <a-marker preset="hiro" id="marker">
-      <!-- Base AR, separada de textos -->
-      <a-plane position="0 0 0" rotation="-90 0 0" width="3.9" height="2.8" color="#F5FAFF" opacity="0.82"></a-plane>
-
-      <!-- Título, grande y al fondo para evitar solapamiento -->
-      <a-plane position="0 0.03 -1.22" rotation="-90 0 0" width="3.6" height="0.36" color="#FFFFFF" opacity="0.94"></a-plane>
-      <a-text value="2ª Ley de Newton: F = m · a" position="-1.65 0.08 -1.31" rotation="-90 0 0" color="#0B4F9C" width="3.6" align="left"></a-text>
-
-      <!-- Pista -->
-      <a-box position="0 0.10 0.35" width="3.35" height="0.08" depth="0.42" color="#D6E7F5"></a-box>
-      <a-box position="0 0.18 0.12" width="3.35" height="0.16" depth="0.05" color="#7BB7E8"></a-box>
-      <a-box position="0 0.18 0.58" width="3.35" height="0.16" depth="0.05" color="#7BB7E8"></a-box>
-
-      <!-- Regla -->
-      <a-entity id="ruler3D"></a-entity>
-
-      <!-- Carrito -->
-      <a-entity id="cart" position="-1.35 0.34 0.35">
-        <a-box width="0.55" height="0.26" depth="0.38" color="#FFCC4D"></a-box>
-        <a-cylinder position="-0.18 -0.18 -0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
-        <a-cylinder position="0.18 -0.18 -0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
-        <a-cylinder position="-0.18 -0.18 0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
-        <a-cylinder position="0.18 -0.18 0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
-        <a-box id="massBlock" position="0 0.28 0" width="0.34" height="0.18" depth="0.30" color="#8E44AD"></a-box>
-      </a-entity>
-
-      <!-- Flecha de fuerza -->
-      <a-entity id="forceArrow" position="-0.85 0.62 0.35">
-        <a-cylinder rotation="0 0 90" radius="0.025" height="0.80" color="#E53935"></a-cylinder>
-        <a-cone position="0.50 0 0" rotation="0 0 -90" radius-bottom="0.10" height="0.24" color="#E53935"></a-cone>
-      </a-entity>
-
-      <!-- Flecha de aceleración -->
-      <a-entity id="accArrow" position="-0.85 0.82 0.35">
-        <a-cylinder rotation="0 0 90" radius="0.018" height="0.58" color="#1E9E57"></a-cylinder>
-        <a-cone position="0.38 0 0" rotation="0 0 -90" radius-bottom="0.075" height="0.18" color="#1E9E57"></a-cone>
-      </a-entity>
-
-      <!-- Panel de datos, a la izquierda para no tapar el carrito -->
-      <a-plane position="-1.28 0.06 -0.55" rotation="-90 0 0" width="1.45" height="0.72" color="#FFFFFF" opacity="0.94"></a-plane>
-      <a-text id="dataText" value="F = 12 N\nm = 3.0 kg\na = 4.00 m/s²" position="-1.90 0.12 -0.75" rotation="-90 0 0" color="#18324A" width="1.55" align="left"></a-text>
-
-      <!-- Panel de interpretación, a la derecha -->
-      <a-plane position="0.92 0.06 -0.55" rotation="-90 0 0" width="1.75" height="0.72" color="#FFF8E4" opacity="0.96"></a-plane>
-      <a-text id="conceptText" value="Mayor fuerza: mayor aceleración.\nMayor masa: menor aceleración." position="0.15 0.12 -0.75" rotation="-90 0 0" color="#7A3F00" width="1.85" align="left"></a-text>
-
-      <!-- Educcartito, separado a la derecha -->
-      <a-image src="#educcartito" position="1.55 0.65 0.72" rotation="-80 0 0" width="0.55" height="0.82" transparent="true"></a-image>
-      <a-plane position="1.15 0.08 1.18" rotation="-90 0 0" width="1.35" height="0.38" color="#FFFFFF" opacity="0.94"></a-plane>
-      <a-text value="Educcartito observa\nla relación F, m y a." position="0.60 0.14 1.05" rotation="-90 0 0" color="#0B4F9C" width="1.55" align="left"></a-text>
-    </a-marker>
-
-    <a-entity camera></a-entity>
-  </a-scene>
+  </section>
 
   <script>
+    const video = document.getElementById("cameraFeed");
+    const fallback = document.getElementById("fallbackBackground");
     const intro = document.getElementById("intro");
-    const ui = document.getElementById("ui");
-    const buttons = document.getElementById("buttons");
-    const help = document.getElementById("help");
+    const statusText = document.getElementById("statusText");
 
     const forceInput = document.getElementById("force");
     const massInput = document.getElementById("mass");
-    const forceValue = document.getElementById("forceValue");
-    const massValue = document.getElementById("massValue");
-    const accValue = document.getElementById("accValue");
 
-    const dataText = document.getElementById("dataText");
+    const forceLabelValue = document.getElementById("forceLabelValue");
+    const massLabelValue = document.getElementById("massLabelValue");
+    const accLabelValue = document.getElementById("accLabelValue");
+
+    const dataF = document.getElementById("dataF");
+    const dataM = document.getElementById("dataM");
+    const dataA = document.getElementById("dataA");
+
     const cart = document.getElementById("cart");
     const massBlock = document.getElementById("massBlock");
     const forceArrow = document.getElementById("forceArrow");
     const accArrow = document.getElementById("accArrow");
-    const marker = document.getElementById("marker");
+    const ideaText = document.getElementById("ideaText");
 
+    let stream = null;
+    let useFrontCamera = false;
     let running = false;
     let startTime = 0;
-    let acc = 0;
-    let maxTravel = 2.45;
+    let acceleration = 4;
 
-    document.getElementById("startBtn").addEventListener("click", () => {
-      intro.style.display = "none";
-      ui.style.display = "grid";
-      buttons.style.display = "flex";
-    });
-
-    document.getElementById("guide").addEventListener("click", () => {
-      help.style.display = help.style.display === "block" ? "none" : "block";
-    });
-
-    function updateValues() {
+    function readValues(){
       const F = parseFloat(forceInput.value);
       const m = parseFloat(massInput.value);
-      acc = F / m;
-
-      forceValue.textContent = F.toFixed(0);
-      massValue.textContent = m.toFixed(1);
-      accValue.textContent = acc.toFixed(2);
-
-      dataText.setAttribute("value", `F = ${F.toFixed(0)} N\nm = ${m.toFixed(1)} kg\na = ${acc.toFixed(2)} m/s²`);
-
-      const massScale = 0.85 + (m / 8) * 1.35;
-      massBlock.setAttribute("scale", `${massScale} ${0.80 + m/12} ${massScale}`);
-
-      const forceScale = 0.55 + F / 24;
-      forceArrow.setAttribute("scale", `${forceScale} 1 1`);
-
-      const accScale = 0.45 + Math.min(acc / 10, 1.2);
-      accArrow.setAttribute("scale", `${accScale} 1 1`);
+      const a = F / m;
+      return {F, m, a};
     }
 
-    function resetCart() {
+    function updateUI(){
+      const {F, m, a} = readValues();
+      acceleration = a;
+
+      forceLabelValue.textContent = `${F.toFixed(0)} N`;
+      massLabelValue.textContent = `${m.toFixed(1)} kg`;
+      accLabelValue.textContent = a.toFixed(2);
+
+      dataF.textContent = `${F.toFixed(0)} N`;
+      dataM.textContent = `${m.toFixed(1)} kg`;
+      dataA.textContent = `${a.toFixed(2)} m/s²`;
+
+      const massScale = 0.70 + (m / 8) * 1.15;
+      massBlock.style.transform = `scale(${massScale}, ${0.78 + m/14})`;
+
+      const forceScale = 0.62 + F / 24;
+      forceArrow.style.transform = `scaleX(${forceScale})`;
+
+      const accScale = 0.55 + Math.min(a / 9, 1.25);
+      accArrow.style.transform = `scaleX(${accScale})`;
+
+      if (F >= 18 && m <= 3) {
+        ideaText.textContent = "Con mucha fuerza y poca masa, la aceleración aumenta bastante.";
+      } else if (m >= 6 && F <= 14) {
+        ideaText.textContent = "Con mucha masa y fuerza moderada, la aceleración disminuye.";
+      } else {
+        ideaText.textContent = "Mayor fuerza produce mayor aceleración. Mayor masa reduce la aceleración.";
+      }
+    }
+
+    function resetCart(){
       running = false;
-      cart.setAttribute("position", "-1.35 0.34 0.35");
+      cart.style.transition = "none";
+      cart.style.left = "24px";
+      statusText.textContent = "Cambia la fuerza y la masa. Luego presiona Aplicar fuerza.";
     }
 
-    function runExperiment() {
+    function runExperiment(){
       if (running) return;
-      updateValues();
       resetCart();
+      updateUI();
+
       running = true;
       startTime = performance.now();
+      statusText.textContent = "Experimento en marcha: observa la aceleración del carrito.";
       requestAnimationFrame(animate);
     }
 
-    function animate(now) {
+    function animate(now){
       if (!running) return;
-      const t = (now - startTime) / 1000;
-      const visualAcc = acc * 0.20;
-      let x = -1.35 + 0.5 * visualAcc * t * t;
-      if (x >= -1.35 + maxTravel) {
-        x = -1.35 + maxTravel;
+
+      const elapsed = (now - startTime) / 1000;
+      const stage = document.querySelector(".stage");
+      const cartWidth = cart.getBoundingClientRect().width || 120;
+      const maxX = Math.max(80, stage.clientWidth - cartWidth - 30);
+
+      const visualAcceleration = acceleration * 78;
+      let x = 24 + 0.5 * visualAcceleration * elapsed * elapsed;
+
+      if (x >= maxX) {
+        x = maxX;
         running = false;
+        statusText.textContent = "Resultado: a = F / m. La aceleración depende de la fuerza y de la masa.";
       }
-      cart.setAttribute("position", `${x.toFixed(3)} 0.34 0.35`);
+
+      cart.style.left = `${x}px`;
+
       if (running) requestAnimationFrame(animate);
     }
 
-    function createRuler() {
-      const ruler = document.getElementById("ruler3D");
-      for (let i = 0; i <= 3; i++) {
-        const x = -1.35 + i * 0.8;
-        const tick = document.createElement("a-box");
-        tick.setAttribute("position", `${x} 0.24 0.82`);
-        tick.setAttribute("width", "0.025");
-        tick.setAttribute("height", "0.06");
-        tick.setAttribute("depth", "0.22");
-        tick.setAttribute("color", "#18324A");
-        ruler.appendChild(tick);
+    async function startCamera(){
+      try {
+        if (stream) {
+          stream.getTracks().forEach(track => track.stop());
+        }
 
-        const label = document.createElement("a-text");
-        label.setAttribute("value", `${i}`);
-        label.setAttribute("position", `${x-0.05} 0.30 0.98`);
-        label.setAttribute("rotation", "-90 0 0");
-        label.setAttribute("color", "#18324A");
-        label.setAttribute("width", "0.55");
-        ruler.appendChild(label);
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: useFrontCamera ? "user" : { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
+
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = stream;
+        video.style.display = "block";
+        fallback.style.display = "none";
+        statusText.textContent = "Cámara activa. El laboratorio digital está sobre tu entorno real.";
+      } catch (error) {
+        video.style.display = "none";
+        fallback.style.display = "block";
+        statusText.textContent = "Modo demostración: la cámara no se activó, pero el laboratorio funciona.";
       }
     }
 
-    document.getElementById("run").addEventListener("click", runExperiment);
-    document.getElementById("reset").addEventListener("click", resetCart);
-
-    forceInput.addEventListener("input", () => { updateValues(); resetCart(); });
-    massInput.addEventListener("input", () => { updateValues(); resetCart(); });
-
-    marker.addEventListener("markerFound", () => {
-      updateValues();
+    document.getElementById("enterBtn").addEventListener("click", async () => {
+      intro.style.display = "none";
+      await startCamera();
+      updateUI();
+      resetCart();
     });
 
-    createRuler();
-    updateValues();
+    document.getElementById("runBtn").addEventListener("click", runExperiment);
+    document.getElementById("resetBtn").addEventListener("click", resetCart);
+    document.getElementById("cameraBtn").addEventListener("click", async () => {
+      useFrontCamera = !useFrontCamera;
+      await startCamera();
+    });
+
+    forceInput.addEventListener("input", () => {
+      updateUI();
+      resetCart();
+    });
+
+    massInput.addEventListener("input", () => {
+      updateUI();
+      resetCart();
+    });
+
+    window.addEventListener("resize", resetCart);
+
+    updateUI();
     resetCart();
   </script>
 </body>

@@ -1,0 +1,48 @@
+GUÍA PARA ACTUALIZAR EL MISMO REPOSITORIO EN GITHUB
+
+Repositorio actual:
+Laboratorio-RA-Segunda-Ley-Newton-Cuaderno-3
+
+Objetivo:
+Mantener la misma carpeta o repositorio y reemplazar los archivos anteriores por esta versión mejorada sin marcador.
+
+OPCIÓN RECOMENDADA: reemplazar archivos sin borrar todo
+
+1. Entra a tu repositorio en GitHub.
+2. Presiona Add file.
+3. Presiona Upload files.
+4. Arrastra los archivos nuevos de este ZIP:
+   - index.html
+   - README.md
+   - guia_docente.txt
+   - guia_actualizacion_github.txt
+   - preview_Laboratorio_RA_Segunda_Ley_Newton_v2.jpg
+   - assets/Educcartito.png
+5. GitHub reemplazará los archivos que tengan el mismo nombre, como index.html y README.md.
+6. Presiona Commit changes.
+
+Los archivos antiguos que ya no se usen, como el marcador anterior, pueden quedarse sin afectar la experiencia, porque el nuevo index.html ya no los llama.
+
+OPCIÓN PARA BORRAR ARCHIVOS ANTIGUOS
+
+Si quieres limpiar el repositorio:
+
+1. Entra al repositorio.
+2. Abre el archivo que quieres borrar.
+3. Presiona el ícono de lápiz o los tres puntos, según la vista de GitHub.
+4. Selecciona Delete file o el ícono de basurero.
+5. Baja hasta Commit changes y confirma.
+6. Repite esto con cada archivo antiguo que ya no quieras usar.
+
+Importante:
+En GitHub no se borra una carpeta directamente si contiene archivos. Debes borrar primero los archivos que están dentro. Cuando una carpeta queda vacía, desaparece automáticamente.
+
+Archivos antiguos que puedes borrar si deseas limpiar:
+- marcador_RA_segunda_ley_newton.png
+- preview_Laboratorio_RA_Segunda_Ley_Newton.jpg
+- guia_github_pages.txt
+
+Después de actualizar, abre este enlace:
+https://luisctito-sketch.github.io/Laboratorio-RA-Segunda-Ley-Newton-Cuaderno-3/
+
+Si no se actualiza de inmediato, espera uno o dos minutos y presiona Ctrl + F5 para limpiar la caché del navegador.

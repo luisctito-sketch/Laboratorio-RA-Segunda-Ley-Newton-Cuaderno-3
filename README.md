@@ -1,21 +1,21 @@
 # Laboratorio RA de Newton: Segunda Ley
 
-Experiencia WebAR para el Cuaderno 3: Física Viva.
+Versión mejorada sin marcador.
 
-## Archivos principales
+Esta versión soluciona la pantalla negra causada por el reconocimiento de marcador. Ahora el laboratorio funciona como Realidad Aumentada sin marcador: activa la cámara del celular y coloca el laboratorio digital sobre el entorno real.
 
-- index.html: laboratorio RA.
-- assets/Educcartito.png: personaje guía.
-- marcador_RA_segunda_ley_newton.png: marcador para imprimir o mostrar.
-- preview_Laboratorio_RA_Segunda_Ley_Newton.jpg: imagen de referencia.
-- guia_docente.txt: guía pedagógica.
-- guia_github_pages.txt: pasos de publicación.
+## Archivos
+
+- index.html
+- assets/Educcartito.png
+- preview_Laboratorio_RA_Segunda_Ley_Newton_v2.jpg
+- guia_docente.txt
+- guia_actualizacion_github.txt
 
 ## Uso
 
-1. Publica los archivos en GitHub Pages.
-2. Abre el enlace desde el celular.
-3. Permite la cámara.
-4. Apunta al marcador.
-5. Cambia fuerza y masa.
-6. Presiona "Aplicar fuerza".
+1. Sube estos archivos al mismo repositorio de GitHub Pages.
+2. Abre la URL desde el celular.
+3. Permite el uso de la cámara.
+4. Cambia fuerza y masa.
+5. Presiona Aplicar fuerza.
