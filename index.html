@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es-BO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Laboratorio RA de Newton: Segunda Ley</title>
+
+  <!-- A-Frame + AR.js para WebAR con marcador HIRO -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #000;
+    }
+
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #061522 0%, #0B4F9C 100%);
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    #intro .box {
+      width: min(760px, 94vw);
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.26);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.32);
+    }
+
+    #intro h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 5vw, 2.3rem);
+      line-height: 1.12;
+    }
+
+    #intro p {
+      margin: 10px auto;
+      font-size: clamp(0.98rem, 3.4vw, 1.15rem);
+      line-height: 1.42;
+    }
+
+    #startBtn {
+      margin-top: 14px;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-weight: bold;
+      font-size: 1.08rem;
+      color: #06223A;
+      background: #F9C846;
+      cursor: pointer;
+    }
+
+    #ui {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 10;
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ui-card {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(11,79,156,0.28);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      text-align: center;
+    }
+
+    .ui-card label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: #0B4F9C;
+      margin-bottom: 4px;
+    }
+
+    .ui-card input {
+      width: 100%;
+      accent-color: #0B4F9C;
+    }
+
+    .ui-card span {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #18324A;
+    }
+
+    #buttons {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 12;
+      display: none;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #buttons button {
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      box-shadow: 0 5px 16px rgba(0,0,0,0.26);
+    }
+
+    #run { background: #1E9E57; color: white; }
+    #reset { background: #0B4F9C; color: white; }
+    #guide { background: #F9C846; color: #102A43; }
+
+    #help {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: 64px;
+      z-index: 11;
+      display: none;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid #D7E7F8;
+      border-radius: 18px;
+      padding: 12px;
+      color: #18324A;
+      line-height: 1.35;
+      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+    }
+
+    @media (min-width: 900px) {
+      #ui {
+        width: 720px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+      }
+      .ui-card label { font-size: 14px; }
+      .ui-card span { font-size: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="intro">
+    <div class="box">
+      <h1>Laboratorio RA de Newton</h1>
+      <p><strong>Segunda Ley: Fuerza, masa y aceleración</strong></p>
+      <p>Apunta la cámara al marcador del Cuaderno 3. Sobre la página aparecerá un carrito virtual con fuerza, masa, aceleración y Educcartito.</p>
+      <p>Permite el uso de la cámara cuando el navegador lo solicite.</p>
+      <button id="startBtn">Entrar al laboratorio RA</button>
+    </div>
+  </div>
+
+  <div id="buttons">
+    <button id="run">Aplicar fuerza</button>
+    <button id="reset">Reiniciar</button>
+    <button id="guide">Guía rápida</button>
+  </div>
+
+  <div id="help">
+    <strong>Uso:</strong> mueve los controles de fuerza y masa. Luego toca “Aplicar fuerza”.
+    Si aumenta la fuerza, aumenta la aceleración; si aumenta la masa, la aceleración disminuye.
+  </div>
+
+  <div id="ui">
+    <div class="ui-card">
+      <label for="force">Fuerza</label>
+      <input id="force" type="range" min="4" max="24" step="1" value="12">
+      <span><span id="forceValue">12</span> N</span>
+    </div>
+    <div class="ui-card">
+      <label for="mass">Masa</label>
+      <input id="mass" type="range" min="1" max="8" step="0.5" value="3">
+      <span><span id="massValue">3.0</span> kg</span>
+    </div>
+    <div class="ui-card">
+      <label>Aceleración</label>
+      <span><span id="accValue">4.00</span> m/s²</span>
+    </div>
+  </div>
+
+  <a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    renderer="antialias: true; colorManagement: true"
+    arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;">
+
+    <a-assets>
+      <img id="educcartito" src="assets/Educcartito.png">
+    </a-assets>
+
+    <a-marker preset="hiro" id="marker">
+      <!-- Base AR, separada de textos -->
+      <a-plane position="0 0 0" rotation="-90 0 0" width="3.9" height="2.8" color="#F5FAFF" opacity="0.82"></a-plane>
+
+      <!-- Título, grande y al fondo para evitar solapamiento -->
+      <a-plane position="0 0.03 -1.22" rotation="-90 0 0" width="3.6" height="0.36" color="#FFFFFF" opacity="0.94"></a-plane>
+      <a-text value="2ª Ley de Newton: F = m · a" position="-1.65 0.08 -1.31" rotation="-90 0 0" color="#0B4F9C" width="3.6" align="left"></a-text>
+
+      <!-- Pista -->
+      <a-box position="0 0.10 0.35" width="3.35" height="0.08" depth="0.42" color="#D6E7F5"></a-box>
+      <a-box position="0 0.18 0.12" width="3.35" height="0.16" depth="0.05" color="#7BB7E8"></a-box>
+      <a-box position="0 0.18 0.58" width="3.35" height="0.16" depth="0.05" color="#7BB7E8"></a-box>
+
+      <!-- Regla -->
+      <a-entity id="ruler3D"></a-entity>
+
+      <!-- Carrito -->
+      <a-entity id="cart" position="-1.35 0.34 0.35">
+        <a-box width="0.55" height="0.26" depth="0.38" color="#FFCC4D"></a-box>
+        <a-cylinder position="-0.18 -0.18 -0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
+        <a-cylinder position="0.18 -0.18 -0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
+        <a-cylinder position="-0.18 -0.18 0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
+        <a-cylinder position="0.18 -0.18 0.20" rotation="90 0 0" radius="0.08" height="0.05" color="#102A43"></a-cylinder>
+        <a-box id="massBlock" position="0 0.28 0" width="0.34" height="0.18" depth="0.30" color="#8E44AD"></a-box>
+      </a-entity>
+
+      <!-- Flecha de fuerza -->
+      <a-entity id="forceArrow" position="-0.85 0.62 0.35">
+        <a-cylinder rotation="0 0 90" radius="0.025" height="0.80" color="#E53935"></a-cylinder>
+        <a-cone position="0.50 0 0" rotation="0 0 -90" radius-bottom="0.10" height="0.24" color="#E53935"></a-cone>
+      </a-entity>
+
+      <!-- Flecha de aceleración -->
+      <a-entity id="accArrow" position="-0.85 0.82 0.35">
+        <a-cylinder rotation="0 0 90" radius="0.018" height="0.58" color="#1E9E57"></a-cylinder>
+        <a-cone position="0.38 0 0" rotation="0 0 -90" radius-bottom="0.075" height="0.18" color="#1E9E57"></a-cone>
+      </a-entity>
+
+      <!-- Panel de datos, a la izquierda para no tapar el carrito -->
+      <a-plane position="-1.28 0.06 -0.55" rotation="-90 0 0" width="1.45" height="0.72" color="#FFFFFF" opacity="0.94"></a-plane>
+      <a-text id="dataText" value="F = 12 N\nm = 3.0 kg\na = 4.00 m/s²" position="-1.90 0.12 -0.75" rotation="-90 0 0" color="#18324A" width="1.55" align="left"></a-text>
+
+      <!-- Panel de interpretación, a la derecha -->
+      <a-plane position="0.92 0.06 -0.55" rotation="-90 0 0" width="1.75" height="0.72" color="#FFF8E4" opacity="0.96"></a-plane>
+      <a-text id="conceptText" value="Mayor fuerza: mayor aceleración.\nMayor masa: menor aceleración." position="0.15 0.12 -0.75" rotation="-90 0 0" color="#7A3F00" width="1.85" align="left"></a-text>
+
+      <!-- Educcartito, separado a la derecha -->
+      <a-image src="#educcartito" position="1.55 0.65 0.72" rotation="-80 0 0" width="0.55" height="0.82" transparent="true"></a-image>
+      <a-plane position="1.15 0.08 1.18" rotation="-90 0 0" width="1.35" height="0.38" color="#FFFFFF" opacity="0.94"></a-plane>
+      <a-text value="Educcartito observa\nla relación F, m y a." position="0.60 0.14 1.05" rotation="-90 0 0" color="#0B4F9C" width="1.55" align="left"></a-text>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script>
+    const intro = document.getElementById("intro");
+    const ui = document.getElementById("ui");
+    const buttons = document.getElementById("buttons");
+    const help = document.getElementById("help");
+
+    const forceInput = document.getElementById("force");
+    const massInput = document.getElementById("mass");
+    const forceValue = document.getElementById("forceValue");
+    const massValue = document.getElementById("massValue");
+    const accValue = document.getElementById("accValue");
+
+    const dataText = document.getElementById("dataText");
+    const cart = document.getElementById("cart");
+    const massBlock = document.getElementById("massBlock");
+    const forceArrow = document.getElementById("forceArrow");
+    const accArrow = document.getElementById("accArrow");
+    const marker = document.getElementById("marker");
+
+    let running = false;
+    let startTime = 0;
+    let acc = 0;
+    let maxTravel = 2.45;
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      intro.style.display = "none";
+      ui.style.display = "grid";
+      buttons.style.display = "flex";
+    });
+
+    document.getElementById("guide").addEventListener("click", () => {
+      help.style.display = help.style.display === "block" ? "none" : "block";
+    });
+
+    function updateValues() {
+      const F = parseFloat(forceInput.value);
+      const m = parseFloat(massInput.value);
+      acc = F / m;
+
+      forceValue.textContent = F.toFixed(0);
+      massValue.textContent = m.toFixed(1);
+      accValue.textContent = acc.toFixed(2);
+
+      dataText.setAttribute("value", `F = ${F.toFixed(0)} N\nm = ${m.toFixed(1)} kg\na = ${acc.toFixed(2)} m/s²`);
+
+      const massScale = 0.85 + (m / 8) * 1.35;
+      massBlock.setAttribute("scale", `${massScale} ${0.80 + m/12} ${massScale}`);
+
+      const forceScale = 0.55 + F / 24;
+      forceArrow.setAttribute("scale", `${forceScale} 1 1`);
+
+      const accScale = 0.45 + Math.min(acc / 10, 1.2);
+      accArrow.setAttribute("scale", `${accScale} 1 1`);
+    }
+
+    function resetCart() {
+      running = false;
+      cart.setAttribute("position", "-1.35 0.34 0.35");
+    }
+
+    function runExperiment() {
+      if (running) return;
+      updateValues();
+      resetCart();
+      running = true;
+      startTime = performance.now();
+      requestAnimationFrame(animate);
+    }
+
+    function animate(now) {
+      if (!running) return;
+      const t = (now - startTime) / 1000;
+      const visualAcc = acc * 0.20;
+      let x = -1.35 + 0.5 * visualAcc * t * t;
+      if (x >= -1.35 + maxTravel) {
+        x = -1.35 + maxTravel;
+        running = false;
+      }
+      cart.setAttribute("position", `${x.toFixed(3)} 0.34 0.35`);
+      if (running) requestAnimationFrame(animate);
+    }
+
+    function createRuler() {
+      const ruler = document.getElementById("ruler3D");
+      for (let i = 0; i <= 3; i++) {
+        const x = -1.35 + i * 0.8;
+        const tick = document.createElement("a-box");
+        tick.setAttribute("position", `${x} 0.24 0.82`);
+        tick.setAttribute("width", "0.025");
+        tick.setAttribute("height", "0.06");
+        tick.setAttribute("depth", "0.22");
+        tick.setAttribute("color", "#18324A");
+        ruler.appendChild(tick);
+
+        const label = document.createElement("a-text");
+        label.setAttribute("value", `${i}`);
+        label.setAttribute("position", `${x-0.05} 0.30 0.98`);
+        label.setAttribute("rotation", "-90 0 0");
+        label.setAttribute("color", "#18324A");
+        label.setAttribute("width", "0.55");
+        ruler.appendChild(label);
+      }
+    }
+
+    document.getElementById("run").addEventListener("click", runExperiment);
+    document.getElementById("reset").addEventListener("click", resetCart);
+
+    forceInput.addEventListener("input", () => { updateValues(); resetCart(); });
+    massInput.addEventListener("input", () => { updateValues(); resetCart(); });
+
+    marker.addEventListener("markerFound", () => {
+      updateValues();
+    });
+
+    createRuler();
+    updateValues();
+    resetCart();
+  </script>
+</body>
+</html>

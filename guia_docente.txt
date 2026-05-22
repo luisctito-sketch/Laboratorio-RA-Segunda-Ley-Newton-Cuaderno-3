@@ -1,0 +1,45 @@
+GUÍA DOCENTE
+Laboratorio RA de Newton: Fuerza, Masa y Aceleración
+Cuaderno 3: Física Viva
+
+1. Propósito
+Este laboratorio usa realidad aumentada para visualizar la Segunda Ley de Newton. Al apuntar la cámara del celular hacia el marcador del cuaderno, aparece un carrito virtual, una flecha de fuerza, un bloque de masa, una flecha de aceleración y Educcartito como guía.
+
+2. Concepto central
+La Segunda Ley de Newton se expresa como:
+
+F = m · a
+
+También puede escribirse como:
+
+a = F / m
+
+Esto significa que la aceleración aumenta si aumenta la fuerza neta, pero disminuye si aumenta la masa.
+
+3. Pregunta central
+Si aplicamos la misma fuerza a dos carritos, uno liviano y otro pesado, ¿por qué no aceleran igual?
+
+4. Procedimiento
+A. Abrir el laboratorio RA desde el celular.
+B. Permitir el uso de la cámara.
+C. Apuntar hacia el marcador RA del cuaderno.
+D. Mover el control de fuerza.
+E. Mover el control de masa.
+F. Presionar "Aplicar fuerza".
+G. Observar el movimiento del carrito y la aceleración calculada.
+
+5. Actividad de análisis
+Completa la tabla:
+
+Fuerza (N) | Masa (kg) | Aceleración (m/s²) | Observación
+4          | 2         |                    |
+8          | 2         |                    |
+12         | 3         |                    |
+12         | 6         |                    |
+20         | 4         |                    |
+
+6. Interpretación esperada
+Cuando la masa se mantiene constante, una fuerza mayor produce mayor aceleración. Cuando la fuerza se mantiene constante, una masa mayor produce menor aceleración.
+
+7. Cierre de Educcartito
+"Si empujas más fuerte, aceleras más; pero si cargas demasiados libros, Newton te recuerda que la masa también cuenta".

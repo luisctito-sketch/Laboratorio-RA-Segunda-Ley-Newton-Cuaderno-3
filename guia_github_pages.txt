@@ -1,0 +1,42 @@
+GUÍA PARA SUBIR A GITHUB PAGES
+Laboratorio RA de Newton: Segunda Ley
+
+Nombre sugerido del repositorio:
+Laboratorio-RA-Segunda-Ley-Newton-Cuaderno-3
+
+PASO 1. Crear repositorio
+1. Entra a GitHub.
+2. Crea un repositorio nuevo.
+3. Escribe el nombre sugerido.
+4. Marca el repositorio como público.
+
+PASO 2. Subir archivos
+Sube todo el contenido de esta carpeta:
+- index.html
+- assets/Educcartito.png
+- marcador_RA_segunda_ley_newton.png
+- preview_Laboratorio_RA_Segunda_Ley_Newton.jpg
+- guia_docente.txt
+- guia_github_pages.txt
+- README.md
+
+PASO 3. Activar GitHub Pages
+1. Entra a Settings.
+2. Entra a Pages.
+3. En Source elige Deploy from a branch.
+4. En Branch selecciona main.
+5. En Folder selecciona / root.
+6. Presiona Save.
+
+PASO 4. Abrir desde celular
+Cuando GitHub entregue la URL, ábrela desde el celular. Permite el uso de la cámara.
+
+PASO 5. Usar el marcador
+Imprime o muestra el archivo:
+marcador_RA_segunda_ley_newton.png
+
+Apunta la cámara hacia ese marcador. Sobre el marcador aparecerá el laboratorio RA.
+
+PASO 6. Crear QR
+Cuando tengas la URL final, pásala a ChatGPT y pide:
+"Crea un QR para el laboratorio RA de la Segunda Ley de Newton".
