@@ -1,39 +1,13 @@
 GUÍA DOCENTE
 Laboratorio RA de Newton: Segunda Ley
-Versión mejorada sin marcador
 Cuaderno 3: Física Viva
 
-1. Propósito
 Este laboratorio permite estudiar la Segunda Ley de Newton usando Realidad Aumentada sin marcador. El estudiante abre el laboratorio desde el celular, permite el uso de la cámara y observa un carrito digital colocado sobre su entorno real.
 
-2. Concepto central
-La Segunda Ley de Newton se expresa como:
+La Segunda Ley de Newton se expresa como F = m · a. También puede escribirse como a = F / m. Esto significa que la aceleración aumenta cuando aumenta la fuerza, pero disminuye cuando aumenta la masa.
 
-F = m · a
+Procedimiento: abrir el enlace desde el celular, presionar Entrar al laboratorio RA, permitir el uso de la cámara, cambiar la fuerza, cambiar la masa, observar el valor de la aceleración y presionar Aplicar fuerza.
 
-También se puede escribir:
+Preguntas para estudiantes: ¿Qué ocurre con la aceleración si aumenta la fuerza y la masa se mantiene constante? ¿Qué ocurre con la aceleración si aumenta la masa y la fuerza se mantiene constante? ¿Por qué una mochila llena de libros es más difícil de acelerar que una mochila vacía?
 
-a = F / m
-
-Esto significa que la aceleración aumenta cuando aumenta la fuerza, pero disminuye cuando aumenta la masa.
-
-3. Ventaja de esta versión
-No necesita marcador RA. Así se evita el problema de pantalla negra cuando la cámara no reconoce el patrón. Si la cámara no se activa, el laboratorio entra en modo demostración y el experimento sigue funcionando.
-
-4. Procedimiento
-A. Abrir el enlace desde el celular.
-B. Presionar Entrar al laboratorio RA.
-C. Permitir el uso de la cámara.
-D. Cambiar la fuerza.
-E. Cambiar la masa.
-F. Observar el valor de la aceleración.
-G. Presionar Aplicar fuerza.
-H. Comparar el movimiento del carrito.
-
-5. Preguntas para estudiantes
-¿Qué ocurre con la aceleración si aumenta la fuerza y la masa se mantiene constante?
-¿Qué ocurre con la aceleración si aumenta la masa y la fuerza se mantiene constante?
-¿Por qué una mochila llena de libros es más difícil de acelerar que una mochila vacía?
-
-6. Conclusión esperada
-La aceleración depende directamente de la fuerza e inversamente de la masa. Por eso, con más fuerza el carrito acelera más; pero con más masa, el carrito acelera menos si la fuerza aplicada es la misma.
+Conclusión esperada: la aceleración depende directamente de la fuerza e inversamente de la masa. Por eso, con más fuerza el carrito acelera más; pero con más masa, el carrito acelera menos si la fuerza aplicada es la misma.

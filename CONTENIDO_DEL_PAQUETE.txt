@@ -1,0 +1,10 @@
+CONTENIDO DEL PAQUETE
+
+index.html
+README.md
+guia_docente.txt
+guia_actualizacion_github.txt
+LEEME_REEMPLAZO_GITHUB.txt
+CONTENIDO_DEL_PAQUETE.txt
+preview_Laboratorio_RA_Segunda_Ley_Newton_v2.jpg
+assets/Educcartito.png

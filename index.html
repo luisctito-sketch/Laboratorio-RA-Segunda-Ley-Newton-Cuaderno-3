@@ -4,601 +4,73 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <title>Laboratorio RA de Newton: Segunda Ley</title>
-
   <style>
     :root{
-      --azul:#0B4F9C;
-      --celeste:#11A9E8;
-      --verde:#1E9E57;
-      --rojo:#E53935;
-      --amarillo:#F9C846;
-      --texto:#102A43;
-      --blanco:#FFFFFF;
-      --panel:rgba(255,255,255,0.94);
-      --borde:rgba(215,231,248,0.95);
+      --azul:#0B4F9C; --verde:#1E9E57; --rojo:#E53935; --amarillo:#F9C846;
+      --texto:#102A43; --borde:rgba(215,231,248,.95);
     }
-
-    *{ box-sizing:border-box; }
-
-    html,body{
-      margin:0;
-      width:100%;
-      min-height:100%;
-      overflow:hidden;
-      font-family:Arial, Helvetica, sans-serif;
-      background:#061522;
-      color:var(--texto);
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:#061522;color:var(--texto)}
+    #cameraFeed{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#061522;z-index:0}
+    #fallbackBackground{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 25% 18%,rgba(17,169,232,.35),transparent 34%),radial-gradient(circle at 82% 65%,rgba(249,200,70,.28),transparent 35%),linear-gradient(180deg,#061522 0%,#0B4F9C 100%);display:none}
+    #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(180deg,rgba(6,21,34,.96),rgba(11,79,156,.96));color:white;padding:22px;text-align:center}
+    #intro .box{width:min(820px,94vw);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:28px;padding:24px;box-shadow:0 18px 46px rgba(0,0,0,.32)}
+    #intro h1{margin:0 0 10px;font-size:clamp(1.55rem,5vw,2.45rem);line-height:1.12}
+    #intro p{margin:10px auto;line-height:1.42;font-size:clamp(1rem,3.4vw,1.15rem);max-width:720px}
+    #enterBtn{margin-top:14px;border:0;border-radius:18px;padding:14px 22px;font-weight:bold;font-size:1.08rem;color:#06223A;background:var(--amarillo);cursor:pointer}
+    #status{position:fixed;top:10px;left:10px;right:10px;z-index:20;display:flex;justify-content:center;pointer-events:none}
+    #status span{display:inline-block;max-width:min(920px,94vw);padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#0B4F9C;font-weight:bold;font-size:clamp(.82rem,2.4vw,.98rem);box-shadow:0 6px 16px rgba(0,0,0,.22);text-align:center}
+    #buttons{position:fixed;top:54px;left:10px;right:10px;z-index:31;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    button{border:0;border-radius:15px;padding:11px 15px;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.24)}
+    #runBtn{background:var(--verde);color:white} #resetBtn{background:var(--azul);color:white} #cameraBtn{background:var(--amarillo);color:#102A43}
+    #arLayer{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:76px 16px 150px}
+    .lab{position:relative;width:min(1050px,96vw);height:min(620px,56vh);min-height:390px;border-radius:32px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);box-shadow:0 28px 70px rgba(0,0,0,.35);backdrop-filter:blur(4px);transform:perspective(1000px) rotateX(6deg);overflow:hidden}
+    .lab::before{content:"";position:absolute;inset:18px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.56));border:1px solid var(--borde);z-index:0}
+    .titlePanel{position:absolute;top:30px;left:30px;right:30px;min-height:84px;z-index:2;border-radius:22px;background:rgba(255,255,255,.94);border:1px solid var(--borde);padding:14px 20px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+    .titlePanel h2{margin:0;color:var(--azul);font-size:clamp(1.28rem,3.2vw,2.05rem);line-height:1.08}
+    .titlePanel p{margin:5px 0 0;font-size:clamp(.88rem,2.1vw,1.05rem);line-height:1.28}
+    .formulaBadge{background:#102A43;color:white;padding:12px 16px;border-radius:18px;font-size:clamp(1.22rem,3vw,1.9rem);font-weight:bold;white-space:nowrap}
+    .stage{position:absolute;left:45px;right:300px;bottom:86px;height:230px;z-index:2}
+    .track{position:absolute;left:0;right:0;bottom:42px;height:64px;border-radius:24px;background:linear-gradient(180deg,#EAF6FF,#BFD9F2);border:4px solid rgba(11,79,156,.55);box-shadow:inset 0 8px 18px rgba(255,255,255,.65)}
+    .scale{position:absolute;left:20px;right:20px;bottom:2px;height:38px;border-top:4px solid #102A43}
+    .tick{position:absolute;top:-7px;width:4px;height:24px;background:#102A43;border-radius:2px}
+    .tick span{position:absolute;top:22px;left:-10px;color:#102A43;font-weight:bold;font-size:16px;text-shadow:0 1px 2px white}
+    #cart{position:absolute;left:24px;bottom:104px;width:140px;height:78px;transition:none;transform-origin:center bottom}
+    .cartBody{position:absolute;left:10px;bottom:12px;width:120px;height:58px;border-radius:20px 20px 14px 14px;background:linear-gradient(180deg,#FFD86B,#F4A300);border:4px solid #A86B00;box-shadow:0 10px 16px rgba(0,0,0,.22)}
+    .massBlock{position:absolute;left:44px;bottom:68px;width:54px;height:46px;border-radius:10px;background:linear-gradient(180deg,#9B59B6,#6C3483);border:3px solid #3D1F4F;box-shadow:0 8px 14px rgba(0,0,0,.22)}
+    .wheel{position:absolute;bottom:0;width:32px;height:32px;border-radius:50%;background:#102A43;border:5px solid #D6E7F5}
+    .wheel.left{left:24px}.wheel.right{right:24px}
+    #forceArrow{position:absolute;left:176px;bottom:152px;width:180px;height:26px;background:var(--rojo);border-radius:999px;transform-origin:left center;box-shadow:0 5px 12px rgba(229,57,53,.34)}
+    #forceArrow::after{content:"";position:absolute;right:-34px;top:-17px;border-left:42px solid var(--rojo);border-top:30px solid transparent;border-bottom:30px solid transparent}
+    #forceLabel{position:absolute;left:216px;bottom:190px;color:var(--rojo);font-size:32px;font-weight:bold;text-shadow:0 2px 4px white}
+    #accArrow{position:absolute;left:176px;bottom:116px;width:120px;height:18px;background:var(--verde);border-radius:999px;transform-origin:left center;box-shadow:0 5px 12px rgba(30,158,87,.34)}
+    #accArrow::after{content:"";position:absolute;right:-26px;top:-13px;border-left:32px solid var(--verde);border-top:22px solid transparent;border-bottom:22px solid transparent}
+    #accLabel{position:absolute;left:210px;bottom:72px;color:var(--verde);font-size:28px;font-weight:bold;text-shadow:0 2px 4px white}
+    .dataPanel{position:absolute;right:34px;top:142px;width:250px;z-index:3;border-radius:24px;background:rgba(255,255,255,.94);border:1px solid var(--borde);padding:16px;box-shadow:0 12px 26px rgba(0,0,0,.16)}
+    .dataPanel h3{margin:0 0 10px;color:var(--azul);font-size:24px}
+    .dataRow{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #D7E7F8;padding:8px 0;font-size:21px;font-weight:bold}
+    .dataRow:last-child{border-bottom:0}
+    .idea{position:absolute;right:34px;bottom:34px;width:250px;min-height:86px;z-index:3;border-radius:22px;background:rgba(255,248,228,.96);border:1px solid #FFE19A;padding:14px;font-size:19px;line-height:1.25;color:#7A3F00;font-weight:bold}
+    .edu{position:absolute;right:280px;bottom:26px;width:150px;z-index:3;filter:drop-shadow(0 14px 18px rgba(0,0,0,.25))}
+    #controls{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .controlCard{background:rgba(255,255,255,.95);border:1px solid var(--borde);border-radius:18px;padding:10px;box-shadow:0 7px 22px rgba(0,0,0,.24);min-height:94px}
+    .controlCard label{display:flex;justify-content:space-between;align-items:center;color:var(--azul);font-weight:bold;font-size:15px;margin-bottom:6px}
+    .controlCard input{width:100%;accent-color:var(--azul)}
+    .bigValue{text-align:center;font-size:20px;font-weight:bold;line-height:1.18}
+    @media (max-width:760px){
+      #arLayer{padding:95px 10px 158px}.lab{height:52vh;min-height:360px;transform:perspective(900px) rotateX(4deg)}
+      .titlePanel{top:20px;left:18px;right:18px;min-height:74px;grid-template-columns:1fr;gap:4px;padding:12px 14px}
+      .formulaBadge{justify-self:start;font-size:1.28rem;padding:8px 12px}.stage{left:24px;right:170px;bottom:66px;height:190px}
+      .dataPanel{right:18px;top:150px;width:142px;padding:10px}.dataPanel h3{font-size:18px;margin-bottom:4px}.dataRow{font-size:15px;padding:5px 0}
+      .idea{right:18px;bottom:18px;width:142px;font-size:13px;min-height:72px;padding:10px}.edu{display:none}
+      #cart{width:102px;height:64px}.cartBody{width:90px;height:44px}.massBlock{left:34px;bottom:54px;width:42px;height:36px}.wheel{width:26px;height:26px}
+      #forceArrow{left:125px;width:105px;bottom:136px;height:20px}#forceArrow::after{right:-26px;top:-13px;border-left-width:32px;border-top-width:23px;border-bottom-width:23px}
+      #forceLabel{left:138px;bottom:168px;font-size:24px}#accArrow{left:125px;width:82px;bottom:105px;height:16px}#accArrow::after{right:-22px;top:-11px;border-left-width:28px;border-top-width:19px;border-bottom-width:19px}
+      #accLabel{left:136px;bottom:74px;font-size:22px}#controls{grid-template-columns:1fr 1fr 1fr;gap:7px}.controlCard{border-radius:14px;padding:7px;min-height:82px}.controlCard label{font-size:12px}.bigValue{font-size:15px}
     }
-
-    #cameraFeed{
-      position:fixed;
-      inset:0;
-      width:100%;
-      height:100%;
-      object-fit:cover;
-      background:#061522;
-      z-index:0;
-      transform:scaleX(-1);
-    }
-
-    #fallbackBackground{
-      position:fixed;
-      inset:0;
-      z-index:0;
-      background:
-        radial-gradient(circle at 25% 18%, rgba(17,169,232,.35), transparent 34%),
-        radial-gradient(circle at 82% 65%, rgba(249,200,70,.28), transparent 35%),
-        linear-gradient(180deg,#061522 0%,#0B4F9C 100%);
-      display:none;
-    }
-
-    #intro{
-      position:fixed;
-      inset:0;
-      z-index:50;
-      display:grid;
-      place-items:center;
-      background:linear-gradient(180deg,rgba(6,21,34,.96),rgba(11,79,156,.96));
-      color:white;
-      padding:22px;
-      text-align:center;
-    }
-
-    #intro .box{
-      width:min(820px,94vw);
-      background:rgba(255,255,255,.12);
-      border:1px solid rgba(255,255,255,.28);
-      border-radius:28px;
-      padding:24px;
-      box-shadow:0 18px 46px rgba(0,0,0,.32);
-    }
-
-    #intro h1{
-      margin:0 0 10px;
-      font-size:clamp(1.55rem,5vw,2.45rem);
-      line-height:1.12;
-    }
-
-    #intro p{
-      margin:10px auto;
-      line-height:1.42;
-      font-size:clamp(1rem,3.4vw,1.15rem);
-      max-width:720px;
-    }
-
-    #enterBtn{
-      margin-top:14px;
-      border:0;
-      border-radius:18px;
-      padding:14px 22px;
-      font-weight:bold;
-      font-size:1.08rem;
-      color:#06223A;
-      background:var(--amarillo);
-      cursor:pointer;
-    }
-
-    #status{
-      position:fixed;
-      top:10px;
-      left:10px;
-      right:10px;
-      z-index:20;
-      display:flex;
-      justify-content:center;
-      pointer-events:none;
-    }
-
-    #status span{
-      display:inline-block;
-      max-width:min(920px,94vw);
-      padding:9px 14px;
-      border-radius:999px;
-      background:rgba(255,255,255,.92);
-      color:#0B4F9C;
-      font-weight:bold;
-      font-size:clamp(.82rem,2.4vw,.98rem);
-      box-shadow:0 6px 16px rgba(0,0,0,.22);
-      text-align:center;
-    }
-
-    #arLayer{
-      position:fixed;
-      inset:0;
-      z-index:10;
-      pointer-events:none;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:76px 16px 150px;
-    }
-
-    .lab{
-      position:relative;
-      width:min(1050px,96vw);
-      height:min(620px,56vh);
-      min-height:390px;
-      border-radius:32px;
-      background:rgba(255,255,255,.18);
-      border:1px solid rgba(255,255,255,.42);
-      box-shadow:0 28px 70px rgba(0,0,0,.35);
-      backdrop-filter:blur(4px);
-      transform:perspective(1000px) rotateX(6deg);
-      overflow:hidden;
-    }
-
-    .lab::before{
-      content:"";
-      position:absolute;
-      inset:18px;
-      border-radius:26px;
-      background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.56));
-      border:1px solid rgba(215,231,248,.9);
-      z-index:0;
-    }
-
-    .titlePanel{
-      position:absolute;
-      top:30px;
-      left:30px;
-      right:30px;
-      min-height:84px;
-      z-index:2;
-      border-radius:22px;
-      background:var(--panel);
-      border:1px solid var(--borde);
-      padding:14px 20px;
-      display:grid;
-      grid-template-columns:1fr auto;
-      gap:14px;
-      align-items:center;
-    }
-
-    .titlePanel h2{
-      margin:0;
-      color:var(--azul);
-      font-size:clamp(1.28rem,3.2vw,2.05rem);
-      line-height:1.08;
-    }
-
-    .titlePanel p{
-      margin:5px 0 0;
-      font-size:clamp(.88rem,2.1vw,1.05rem);
-      line-height:1.28;
-    }
-
-    .formulaBadge{
-      background:#102A43;
-      color:white;
-      padding:12px 16px;
-      border-radius:18px;
-      font-size:clamp(1.22rem,3vw,1.9rem);
-      font-weight:bold;
-      white-space:nowrap;
-    }
-
-    .stage{
-      position:absolute;
-      left:45px;
-      right:300px;
-      bottom:86px;
-      height:230px;
-      z-index:2;
-    }
-
-    .track{
-      position:absolute;
-      left:0;
-      right:0;
-      bottom:42px;
-      height:64px;
-      border-radius:24px;
-      background:linear-gradient(180deg,#EAF6FF,#BFD9F2);
-      border:4px solid rgba(11,79,156,.55);
-      box-shadow:inset 0 8px 18px rgba(255,255,255,.65);
-    }
-
-    .scale{
-      position:absolute;
-      left:20px;
-      right:20px;
-      bottom:2px;
-      height:38px;
-      border-top:4px solid #102A43;
-    }
-
-    .tick{
-      position:absolute;
-      top:-7px;
-      width:4px;
-      height:24px;
-      background:#102A43;
-      border-radius:2px;
-    }
-
-    .tick span{
-      position:absolute;
-      top:22px;
-      left:-10px;
-      color:#102A43;
-      font-weight:bold;
-      font-size:16px;
-      text-shadow:0 1px 2px white;
-    }
-
-    #cart{
-      position:absolute;
-      left:24px;
-      bottom:104px;
-      width:140px;
-      height:78px;
-      transition:none;
-      transform-origin:center bottom;
-    }
-
-    .cartBody{
-      position:absolute;
-      left:10px;
-      bottom:12px;
-      width:120px;
-      height:58px;
-      border-radius:20px 20px 14px 14px;
-      background:linear-gradient(180deg,#FFD86B,#F4A300);
-      border:4px solid #A86B00;
-      box-shadow:0 10px 16px rgba(0,0,0,.22);
-    }
-
-    .massBlock{
-      position:absolute;
-      left:44px;
-      bottom:68px;
-      width:54px;
-      height:46px;
-      border-radius:10px;
-      background:linear-gradient(180deg,#9B59B6,#6C3483);
-      border:3px solid #3D1F4F;
-      box-shadow:0 8px 14px rgba(0,0,0,.22);
-    }
-
-    .wheel{
-      position:absolute;
-      bottom:0;
-      width:32px;
-      height:32px;
-      border-radius:50%;
-      background:#102A43;
-      border:5px solid #D6E7F5;
-    }
-
-    .wheel.left{ left:24px; }
-    .wheel.right{ right:24px; }
-
-    #forceArrow{
-      position:absolute;
-      left:176px;
-      bottom:152px;
-      width:180px;
-      height:26px;
-      background:var(--rojo);
-      border-radius:999px;
-      transform-origin:left center;
-      box-shadow:0 5px 12px rgba(229,57,53,.34);
-    }
-
-    #forceArrow::after{
-      content:"";
-      position:absolute;
-      right:-34px;
-      top:-17px;
-      border-left:42px solid var(--rojo);
-      border-top:30px solid transparent;
-      border-bottom:30px solid transparent;
-    }
-
-    #forceLabel{
-      position:absolute;
-      left:216px;
-      bottom:190px;
-      color:var(--rojo);
-      font-size:32px;
-      font-weight:bold;
-      text-shadow:0 2px 4px white;
-    }
-
-    #accArrow{
-      position:absolute;
-      left:176px;
-      bottom:116px;
-      width:120px;
-      height:18px;
-      background:var(--verde);
-      border-radius:999px;
-      transform-origin:left center;
-      box-shadow:0 5px 12px rgba(30,158,87,.34);
-    }
-
-    #accArrow::after{
-      content:"";
-      position:absolute;
-      right:-26px;
-      top:-13px;
-      border-left:32px solid var(--verde);
-      border-top:22px solid transparent;
-      border-bottom:22px solid transparent;
-    }
-
-    #accLabel{
-      position:absolute;
-      left:210px;
-      bottom:72px;
-      color:var(--verde);
-      font-size:28px;
-      font-weight:bold;
-      text-shadow:0 2px 4px white;
-    }
-
-    .dataPanel{
-      position:absolute;
-      right:34px;
-      top:142px;
-      width:250px;
-      z-index:3;
-      border-radius:24px;
-      background:var(--panel);
-      border:1px solid var(--borde);
-      padding:16px;
-      box-shadow:0 12px 26px rgba(0,0,0,.16);
-    }
-
-    .dataPanel h3{
-      margin:0 0 10px;
-      color:var(--azul);
-      font-size:24px;
-    }
-
-    .dataRow{
-      display:flex;
-      justify-content:space-between;
-      gap:12px;
-      border-bottom:1px solid #D7E7F8;
-      padding:8px 0;
-      font-size:21px;
-      font-weight:bold;
-    }
-
-    .dataRow:last-child{ border-bottom:0; }
-
-    .idea{
-      position:absolute;
-      right:34px;
-      bottom:34px;
-      width:250px;
-      min-height:86px;
-      z-index:3;
-      border-radius:22px;
-      background:rgba(255,248,228,.96);
-      border:1px solid #FFE19A;
-      padding:14px;
-      font-size:19px;
-      line-height:1.25;
-      color:#7A3F00;
-      font-weight:bold;
-    }
-
-    .edu{
-      position:absolute;
-      right:280px;
-      bottom:26px;
-      width:150px;
-      z-index:3;
-      filter:drop-shadow(0 14px 18px rgba(0,0,0,.25));
-    }
-
-    #controls{
-      position:fixed;
-      left:10px;
-      right:10px;
-      bottom:10px;
-      z-index:30;
-      display:grid;
-      grid-template-columns:1fr 1fr 1fr;
-      gap:10px;
-    }
-
-    .controlCard{
-      background:rgba(255,255,255,.95);
-      border:1px solid rgba(215,231,248,.95);
-      border-radius:18px;
-      padding:10px;
-      box-shadow:0 7px 22px rgba(0,0,0,.24);
-      min-height:94px;
-    }
-
-    .controlCard label{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      color:var(--azul);
-      font-weight:bold;
-      font-size:15px;
-      margin-bottom:6px;
-    }
-
-    .controlCard input{ width:100%; accent-color:var(--azul); }
-
-    .bigValue{
-      text-align:center;
-      font-size:20px;
-      font-weight:bold;
-      line-height:1.18;
-    }
-
-    #buttons{
-      position:fixed;
-      top:54px;
-      left:10px;
-      right:10px;
-      z-index:31;
-      display:flex;
-      justify-content:center;
-      gap:10px;
-      flex-wrap:wrap;
-    }
-
-    button{
-      border:0;
-      border-radius:15px;
-      padding:11px 15px;
-      font-size:15px;
-      font-weight:bold;
-      cursor:pointer;
-      box-shadow:0 6px 18px rgba(0,0,0,.24);
-    }
-
-    #runBtn{ background:var(--verde); color:white; }
-    #resetBtn{ background:var(--azul); color:white; }
-    #cameraBtn{ background:var(--amarillo); color:#102A43; }
-
-    @media (max-width: 760px){
-      #arLayer{
-        padding:95px 10px 158px;
-      }
-
-      .lab{
-        height:52vh;
-        min-height:360px;
-        transform:perspective(900px) rotateX(4deg);
-      }
-
-      .titlePanel{
-        top:20px;
-        left:18px;
-        right:18px;
-        min-height:74px;
-        grid-template-columns:1fr;
-        gap:4px;
-        padding:12px 14px;
-      }
-
-      .formulaBadge{
-        justify-self:start;
-        font-size:1.28rem;
-        padding:8px 12px;
-      }
-
-      .stage{
-        left:24px;
-        right:170px;
-        bottom:66px;
-        height:190px;
-      }
-
-      .dataPanel{
-        right:18px;
-        top:150px;
-        width:142px;
-        padding:10px;
-      }
-
-      .dataPanel h3{ font-size:18px; margin-bottom:4px; }
-      .dataRow{ font-size:15px; padding:5px 0; }
-
-      .idea{
-        right:18px;
-        bottom:18px;
-        width:142px;
-        font-size:13px;
-        min-height:72px;
-        padding:10px;
-      }
-
-      .edu{
-        display:none;
-      }
-
-      #cart{
-        width:102px;
-        height:64px;
-      }
-      .cartBody{
-        width:90px;
-        height:44px;
-      }
-      .massBlock{
-        left:34px;
-        bottom:54px;
-        width:42px;
-        height:36px;
-      }
-      .wheel{
-        width:26px;
-        height:26px;
-      }
-
-      #forceArrow{ left:125px; width:105px; bottom:136px; height:20px; }
-      #forceArrow::after{
-        right:-26px; top:-13px;
-        border-left-width:32px;
-        border-top-width:23px;
-        border-bottom-width:23px;
-      }
-      #forceLabel{ left:138px; bottom:168px; font-size:24px; }
-      #accArrow{ left:125px; width:82px; bottom:105px; height:16px; }
-      #accArrow::after{
-        right:-22px; top:-11px;
-        border-left-width:28px;
-        border-top-width:19px;
-        border-bottom-width:19px;
-      }
-      #accLabel{ left:136px; bottom:74px; font-size:22px; }
-
-      #controls{
-        grid-template-columns:1fr 1fr 1fr;
-        gap:7px;
-      }
-      .controlCard{
-        border-radius:14px;
-        padding:7px;
-        min-height:82px;
-      }
-      .controlCard label{
-        font-size:12px;
-      }
-      .bigValue{
-        font-size:15px;
-      }
-    }
-
-    @media (max-width: 430px){
-      .titlePanel p{ display:none; }
-      .stage{ right:145px; }
-      .dataPanel, .idea{ width:126px; }
-      #buttons{ top:48px; }
-      button{ padding:9px 10px; font-size:13px; }
-    }
+    @media (max-width:430px){.titlePanel p{display:none}.stage{right:145px}.dataPanel,.idea{width:126px}#buttons{top:48px}button{padding:9px 10px;font-size:13px}}
   </style>
 </head>
-
 <body>
   <video id="cameraFeed" playsinline autoplay muted></video>
   <div id="fallbackBackground"></div>
@@ -614,7 +86,6 @@
   </div>
 
   <div id="status"><span id="statusText">Listo para iniciar la experiencia RA.</span></div>
-
   <div id="buttons">
     <button id="runBtn">Aplicar fuerza</button>
     <button id="resetBtn">Reiniciar</button>
@@ -661,7 +132,6 @@
       </aside>
 
       <div class="idea" id="ideaText">Mayor fuerza produce mayor aceleración. Mayor masa reduce la aceleración.</div>
-
       <img class="edu" src="assets/Educcartito.png" alt="Educcartito guía del laboratorio">
     </section>
   </main>
@@ -672,13 +142,11 @@
       <input id="force" type="range" min="4" max="28" step="1" value="12">
       <div class="bigValue">Empuje</div>
     </div>
-
     <div class="controlCard">
       <label for="mass">Masa <span id="massLabelValue">3.0 kg</span></label>
       <input id="mass" type="range" min="1" max="8" step="0.5" value="3">
       <div class="bigValue">Carga</div>
     </div>
-
     <div class="controlCard">
       <label>Aceleración</label>
       <div class="bigValue"><span id="accLabelValue">4.00</span><br>m/s²</div>
@@ -690,65 +158,44 @@
     const fallback = document.getElementById("fallbackBackground");
     const intro = document.getElementById("intro");
     const statusText = document.getElementById("statusText");
-
     const forceInput = document.getElementById("force");
     const massInput = document.getElementById("mass");
-
     const forceLabelValue = document.getElementById("forceLabelValue");
     const massLabelValue = document.getElementById("massLabelValue");
     const accLabelValue = document.getElementById("accLabelValue");
-
     const dataF = document.getElementById("dataF");
     const dataM = document.getElementById("dataM");
     const dataA = document.getElementById("dataA");
-
     const cart = document.getElementById("cart");
     const massBlock = document.getElementById("massBlock");
     const forceArrow = document.getElementById("forceArrow");
     const accArrow = document.getElementById("accArrow");
     const ideaText = document.getElementById("ideaText");
 
-    let stream = null;
-    let useFrontCamera = false;
-    let running = false;
-    let startTime = 0;
-    let acceleration = 4;
+    let stream = null, useFrontCamera = false, running = false, startTime = 0, acceleration = 4;
 
     function readValues(){
       const F = parseFloat(forceInput.value);
       const m = parseFloat(massInput.value);
-      const a = F / m;
-      return {F, m, a};
+      return {F, m, a:F/m};
     }
 
     function updateUI(){
-      const {F, m, a} = readValues();
+      const {F,m,a} = readValues();
       acceleration = a;
-
       forceLabelValue.textContent = `${F.toFixed(0)} N`;
       massLabelValue.textContent = `${m.toFixed(1)} kg`;
       accLabelValue.textContent = a.toFixed(2);
-
       dataF.textContent = `${F.toFixed(0)} N`;
       dataM.textContent = `${m.toFixed(1)} kg`;
       dataA.textContent = `${a.toFixed(2)} m/s²`;
-
-      const massScale = 0.70 + (m / 8) * 1.15;
+      const massScale = 0.70 + (m/8)*1.15;
       massBlock.style.transform = `scale(${massScale}, ${0.78 + m/14})`;
-
-      const forceScale = 0.62 + F / 24;
-      forceArrow.style.transform = `scaleX(${forceScale})`;
-
-      const accScale = 0.55 + Math.min(a / 9, 1.25);
-      accArrow.style.transform = `scaleX(${accScale})`;
-
-      if (F >= 18 && m <= 3) {
-        ideaText.textContent = "Con mucha fuerza y poca masa, la aceleración aumenta bastante.";
-      } else if (m >= 6 && F <= 14) {
-        ideaText.textContent = "Con mucha masa y fuerza moderada, la aceleración disminuye.";
-      } else {
-        ideaText.textContent = "Mayor fuerza produce mayor aceleración. Mayor masa reduce la aceleración.";
-      }
+      forceArrow.style.transform = `scaleX(${0.62 + F/24})`;
+      accArrow.style.transform = `scaleX(${0.55 + Math.min(a/9,1.25)})`;
+      if(F >= 18 && m <= 3) ideaText.textContent = "Con mucha fuerza y poca masa, la aceleración aumenta bastante.";
+      else if(m >= 6 && F <= 14) ideaText.textContent = "Con mucha masa y fuerza moderada, la aceleración disminuye.";
+      else ideaText.textContent = "Mayor fuerza produce mayor aceleración. Mayor masa reduce la aceleración.";
     }
 
     function resetCart(){
@@ -759,10 +206,9 @@
     }
 
     function runExperiment(){
-      if (running) return;
+      if(running) return;
       resetCart();
       updateUI();
-
       running = true;
       startTime = performance.now();
       statusText.textContent = "Experimento en marcha: observa la aceleración del carrito.";
@@ -770,48 +216,39 @@
     }
 
     function animate(now){
-      if (!running) return;
-
-      const elapsed = (now - startTime) / 1000;
+      if(!running) return;
+      const elapsed = (now - startTime)/1000;
       const stage = document.querySelector(".stage");
       const cartWidth = cart.getBoundingClientRect().width || 120;
       const maxX = Math.max(80, stage.clientWidth - cartWidth - 30);
-
       const visualAcceleration = acceleration * 78;
       let x = 24 + 0.5 * visualAcceleration * elapsed * elapsed;
-
-      if (x >= maxX) {
+      if(x >= maxX){
         x = maxX;
         running = false;
         statusText.textContent = "Resultado: a = F / m. La aceleración depende de la fuerza y de la masa.";
       }
-
       cart.style.left = `${x}px`;
-
-      if (running) requestAnimationFrame(animate);
+      if(running) requestAnimationFrame(animate);
     }
 
     async function startCamera(){
-      try {
-        if (stream) {
-          stream.getTracks().forEach(track => track.stop());
-        }
-
+      try{
+        if(stream) stream.getTracks().forEach(track => track.stop());
         const constraints = {
-          audio: false,
-          video: {
-            facingMode: useFrontCamera ? "user" : { ideal: "environment" },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
+          audio:false,
+          video:{
+            facingMode: useFrontCamera ? "user" : {ideal:"environment"},
+            width:{ideal:1280},
+            height:{ideal:720}
           }
         };
-
         stream = await navigator.mediaDevices.getUserMedia(constraints);
         video.srcObject = stream;
         video.style.display = "block";
         fallback.style.display = "none";
         statusText.textContent = "Cámara activa. El laboratorio digital está sobre tu entorno real.";
-      } catch (error) {
+      }catch(error){
         video.style.display = "none";
         fallback.style.display = "block";
         statusText.textContent = "Modo demostración: la cámara no se activó, pero el laboratorio funciona.";
@@ -832,16 +269,8 @@
       await startCamera();
     });
 
-    forceInput.addEventListener("input", () => {
-      updateUI();
-      resetCart();
-    });
-
-    massInput.addEventListener("input", () => {
-      updateUI();
-      resetCart();
-    });
-
+    forceInput.addEventListener("input", () => { updateUI(); resetCart(); });
+    massInput.addEventListener("input", () => { updateUI(); resetCart(); });
     window.addEventListener("resize", resetCart);
 
     updateUI();

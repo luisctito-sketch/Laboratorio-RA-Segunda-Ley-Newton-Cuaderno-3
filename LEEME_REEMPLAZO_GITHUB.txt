@@ -1,0 +1,29 @@
+GUÍA PARA REEMPLAZAR EN GITHUB
+
+Repositorio:
+https://github.com/luisctito-sketch/Laboratorio-RA-Segunda-Ley-Newton-Cuaderno-3
+
+1. Entra al repositorio.
+2. Presiona Add file.
+3. Presiona Upload files.
+4. Arrastra estos archivos:
+   index.html
+   README.md
+   guia_docente.txt
+   guia_actualizacion_github.txt
+   preview_Laboratorio_RA_Segunda_Ley_Newton_v2.jpg
+5. Presiona Commit changes.
+6. Entra a la carpeta assets.
+7. Presiona Add file → Upload files.
+8. Sube Educcartito.png.
+9. Presiona Commit changes.
+
+Archivos antiguos que puedes borrar si deseas limpiar:
+marcador_RA_segunda_ley_newton.png
+preview_Laboratorio_RA_Segunda_Ley_Newton.jpg
+guia_github_pages.txt
+
+Después abre:
+https://luisctito-sketch.github.io/Laboratorio-RA-Segunda-Ley-Newton-Cuaderno-3/
+
+Si aparece la versión anterior, espera un minuto y presiona Ctrl + F5.
